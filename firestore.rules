@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Global Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email == 'teddybears.works903@gmail.com'; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // --- Default Deny ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Exhibitions ---
+    match /exhibitions/{exhibitionId} {
+      function isValidExhibition(data) {
+        return data.keys().hasAll(['title', 'imageUrl', 'ownerId', 'createdAt'])
+          && data.title is string && data.title.size() <= 200
+          && data.imageUrl is string && data.imageUrl.size() <= 2000000
+          && data.ownerId == request.auth.uid
+          && data.createdAt == request.time
+          && (data.get('type', 'photo') in ['photo', 'art'])
+          && (data.get('category', 'Fragments') in ['Prologue', 'Fragments', 'Etheray', 'Transcendent'])
+          && (data.get('description', '').size() <= 10000);
+      }
+
+      allow list: if true;
+      allow get: if true;
+      allow create: if isAdmin() && isValidExhibition(incoming()) && isValidId(exhibitionId);
+      allow update: if isAdmin() && incoming().ownerId == existing().ownerId && incoming().createdAt == existing().createdAt && isValidExhibition(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // --- Workshop Logs ---
+    match /users/{userId}/workshop_logs/{logId} {
+      function isValidLog(data) {
+        return data.keys().hasAll(['userId', 'type', 'createdAt'])
+          && data.userId == userId
+          && data.userId == request.auth.uid
+          && data.createdAt == request.time
+          && data.type in ['poem', 'art', 'nft']
+          && (data.get('generatedText', '').size() <= 10000)
+          && (data.get('originalImageUrl', '').size() <= 2000000);
+      }
+
+      allow list, get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidLog(incoming()) && isValidId(logId);
+      // Logs are immutable
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "exhibition": {
+      "title": "Exhibition Item",
+      "description": "A digital artwork or photograph displayed in the Glass Museum.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the piece." },
+        "imageUrl": { "type": "string", "description": "Base64 or URL of the image." },
+        "description": { "type": "string", "description": "The poetic description or concept." },
+        "type": { "type": "string", "enum": ["photo", "art"], "description": "The type of media." },
+        "ownerId": { "type": "string", "description": "UID of the creator/admin." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "ownerId", "createdAt"]
+    },
+    "workshop_log": {
+      "title": "Workshop Log",
+      "description": "A record of an AI generation session in the workshop.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user." },
+        "originalImageUrl": { "type": "string", "description": "Source image." },
+        "generatedText": { "type": "string", "description": "The resulting poem or concept description." },
+        "generatedImageUrl": { "type": "string", "description": "The generated NFT art if any." },
+        "type": { "type": "string", "enum": ["poem", "art", "nft"], "description": "The workshop mode used." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "exhibitions/{exhibitionId}": {
+      "schema": "exhibition",
+      "description": "Global collection of museum pieces."
+    },
+    "users/{userId}/workshop_logs/{logId}": {
+      "schema": "workshop_log",
+      "description": "Personal history of workshop creations."
+    }
+  }
+}

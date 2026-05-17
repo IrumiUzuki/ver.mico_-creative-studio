@@ -1,0 +1,6 @@
+{
+  "name": "VER.Mico: Creative Studio",
+  "description": "写真からアートや詩を紡ぎ出す、彩耀くんのためのクリエイティブ・スタジオ。ひかりと影がナビゲートするオンライン美術館。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
